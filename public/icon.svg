@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="112" fill="#1E4D38" />
+  <circle cx="256" cy="256" r="186" fill="none" stroke="#8EB59E" stroke-width="4" stroke-opacity="0.38" />
+  <!-- Carpathian peak silhouette -->
+  <path
+    d="M116 334 L198 228 L256 292 L318 208 L396 334 Z"
+    fill="#153B2A"
+    stroke="#8EB59E"
+    stroke-width="6"
+    stroke-linejoin="round"
+    stroke-opacity="0.65"
+  />
+  <!-- Botanical leaf emblem -->
+  <path
+    d="M256 122 C314 156 340 218 312 288 C294 330 256 356 256 356 C256 356 218 330 200 288 C172 218 198 156 256 122 Z"
+    fill="#F7F9F7"
+  />
+  <path
+    d="M256 154 L256 344"
+    stroke="#1E4D38"
+    stroke-width="8"
+    stroke-linecap="round"
+  />
+  <path
+    d="M256 216 L290 192 M256 256 L298 226 M256 292 L288 268 M256 216 L222 192 M256 256 L214 226 M256 292 L224 268"
+    stroke="#1E4D38"
+    stroke-width="6"
+    stroke-linecap="round"
+  />
+  <!-- Subtle stem base -->
+  <path d="M256 356 L256 384" stroke="#F7F9F7" stroke-width="10" stroke-linecap="round" />
+  <circle cx="256" cy="396" r="6" fill="#B8D4C2" />
+</svg>

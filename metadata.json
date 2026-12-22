@@ -1,0 +1,6 @@
+{
+  "name": "Рослина Карпат — Наставник",
+  "description": "Корпоративный портал и ИИ-наставник по бизнесу U'life и продукции Рослина Карпат с базой знаний, личным кабинетом партнёра, закрытым клубом и экспортом отчётов в Excel и PDF.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

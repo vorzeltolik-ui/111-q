@@ -1,0 +1,40 @@
+{
+  "id": "/",
+  "name": "Рослина Карпат — Наставник U’life",
+  "short_name": "Рослина К.",
+  "description": "ШІ-наставник із бізнесу U’life та продукції «Рослина Карпат», база знань, Клуб Здорових і Багатих та кабінет партнера.",
+  "lang": "uk",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#1E4D38",
+  "background_color": "#F7F9F7",
+  "categories": ["business", "health", "education"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

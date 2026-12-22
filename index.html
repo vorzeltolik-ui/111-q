@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Рослина Карпат — Наставник і база знань U'life</title>
+    <meta name="description" content="Корпоративний портал і ШІ-наставник із бізнесу U'life та продукції Рослина Карпат із базою знань, особистим кабінетом партнера, закритим клубом і експортом звітів в Excel і PDF." />
+    <meta property="og:title" content="Рослина Карпат — Наставник" />
+    <meta property="og:description" content="ШІ-консультант і наставник із продукції та бізнесу Рослина Карпат, інтерактивна база знань і кабінет партнера U'life." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#1E4D38" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Рослина К." />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Open+Sans:wght@400;500;600;700&family=PT+Serif:wght@400;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+    <script>
+      (function () {
+        try {
+          var theme = window.localStorage.getItem('rk_theme');
+          if (theme === 'dark') {
+            document.documentElement.dataset.theme = 'dark';
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#0E1713');
+          }
+          var scaleRaw = window.localStorage.getItem('rk_font_scale');
+          var scale = Number(scaleRaw);
+          if (Number.isFinite(scale) && scale >= 85 && scale <= 130) {
+            document.documentElement.style.fontSize = scale + '%';
+          }
+          var font = window.localStorage.getItem('rk_font');
+          if (font && /^(manrope|inter|open-sans|roboto|pt-serif|system)$/.test(font)) {
+            document.documentElement.dataset.font = font;
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F7F9F7] text-[#15241D] antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

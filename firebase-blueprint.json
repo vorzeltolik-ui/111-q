@@ -1,0 +1,323 @@
+{
+  "entities": {
+    "PartnerProfile": {
+      "title": "PartnerProfile",
+      "description": "Личный профиль партнёра программы U'life Рослина Карпат",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "city": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "rank": {
+          "type": "string",
+          "enum": ["Новичок", "Консультант", "Менеджер", "Старший менеджер", "Лидер", "Директор", "Діамант"]
+        },
+        "personalVolumeGoal": { "type": "number" },
+        "groupVolumeGoal": { "type": "number" },
+        "referralCode": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "city", "rank", "personalVolumeGoal", "groupVolumeGoal", "referralCode", "createdAt", "updatedAt"]
+    },
+    "TrainingProgress": {
+      "title": "TrainingProgress",
+      "description": "Прогресс выполнения шага пошагового обучения партнёра",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "stepId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "completed": { "type": "boolean" },
+        "note": { "type": "string", "minLength": 0, "maxLength": 1500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "stepId", "completed", "note", "updatedAt"]
+    },
+    "MonthlyMetric": {
+      "title": "MonthlyMetric",
+      "description": "Ежемесячные показатели результативности партнёра (ЛО, ГО, клиенты, партнёры)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "monthKey": { "type": "string", "minLength": 7, "maxLength": 7, "pattern": "^\\d{4}-\\d{2}$" },
+        "personalVolume": { "type": "number" },
+        "groupVolume": { "type": "number" },
+        "newClients": { "type": "number" },
+        "newPartners": { "type": "number" },
+        "estimatedIncome": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "monthKey", "personalVolume", "groupVolume", "newClients", "newPartners", "estimatedIncome", "updatedAt"]
+    },
+    "PartnerNote": {
+      "title": "PartnerNote",
+      "description": "Личная заметка или импортированный источник из Gemini Notebook",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 12000 },
+        "source": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "category", "content", "source", "createdAt", "updatedAt"]
+    },
+    "KnowledgeArticle": {
+      "title": "KnowledgeArticle",
+      "description": "Опубликованный администратором корпоративный материал базы знаний",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 20000 },
+        "source": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "isPublished": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "summary", "content", "source", "authorId", "isPublished", "createdAt", "updatedAt"]
+    },
+    "ChatSettings": {
+      "title": "ChatSettings",
+      "description": "Глобальные настройки и системные указания для ИИ-наставника, управляемые только администратором",
+      "type": "object",
+      "properties": {
+        "systemPrompt": { "type": "string", "minLength": 0, "maxLength": 6000 },
+        "coreContextOverride": { "type": "string", "minLength": 0, "maxLength": 12000 },
+        "modeBusiness": { "type": "string", "minLength": 0, "maxLength": 2000 },
+        "modeProducts": { "type": "string", "minLength": 0, "maxLength": 2000 },
+        "modeOnboarding": { "type": "string", "minLength": 0, "maxLength": 2000 },
+        "modeObjections": { "type": "string", "minLength": 0, "maxLength": 2000 },
+        "disclaimerTextUk": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "disclaimerTextRu": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "usePublishedKnowledgeBase": { "type": "boolean" },
+        "responseLanguagePolicy": {
+          "type": "string",
+          "enum": ["follow_ui", "force_uk", "force_ru", "match_user"]
+        },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "systemPrompt",
+        "coreContextOverride",
+        "modeBusiness",
+        "modeProducts",
+        "modeOnboarding",
+        "modeObjections",
+        "disclaimerTextUk",
+        "disclaimerTextRu",
+        "usePublishedKnowledgeBase",
+        "responseLanguagePolicy",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "ClubMembership": {
+      "title": "ClubMembership",
+      "description": "Запит партнера на вступ і статус доступу до Клубу Здорових і Багатих (затверджує лише адміністратор)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "city": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "note": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "approvedNoticeSeen": { "type": "boolean" },
+        "adminComment": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "requestedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "email", "city", "note", "status", "approvedNoticeSeen", "adminComment", "requestedAt", "updatedAt"]
+    },
+    "ClubMaterial": {
+      "title": "ClubMaterial",
+      "description": "Ексклюзивний матеріал бібліотеки Клубу Здорових і Багатих: статті, відео, презентації, файли та посилання (читання всім схваленим учасникам і адміну, створення лише адміну)",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "type": { "type": "string", "enum": ["article", "video", "presentation", "training", "event", "playbook"] },
+        "dateLabel": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "format": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "speaker": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "details": { "type": "string", "minLength": 1, "maxLength": 20000 },
+        "coverImage": { "type": "string", "minLength": 0, "maxLength": 450000 },
+        "videoUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "videoAssetId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "links": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+              "url": { "type": "string", "minLength": 8, "maxLength": 500, "pattern": "^https?://" }
+            },
+            "required": ["label", "url"]
+          }
+        },
+        "attachments": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+              "mimeType": { "type": "string", "minLength": 3, "maxLength": 120 },
+              "size": { "type": "number" },
+              "assetId": { "type": "string", "minLength": 0, "maxLength": 128 },
+              "dataUrl": { "type": "string", "minLength": 0, "maxLength": 450000 }
+            },
+            "required": ["name", "mimeType", "size", "assetId", "dataUrl"]
+          }
+        },
+        "slidesJson": { "type": "string", "minLength": 0, "maxLength": 40000 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "type", "dateLabel", "format", "speaker", "summary", "details", "authorId", "createdAt", "updatedAt"]
+    },
+    "SupportMessage": {
+      "title": "SupportMessage",
+      "description": "Звернення зареєстрованого партнера до адміністратора з можливістю прикріплення файлів і посилань",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "links": {
+          "type": "array",
+          "maxItems": 5,
+          "items": { "type": "string", "minLength": 8, "maxLength": 500, "pattern": "^https?://" }
+        },
+        "attachments": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+              "mimeType": { "type": "string", "minLength": 3, "maxLength": 100 },
+              "size": { "type": "number" },
+              "dataUrl": { "type": "string", "minLength": 20, "maxLength": 450000 }
+            },
+            "required": ["name", "mimeType", "size", "dataUrl"]
+          }
+        },
+        "status": { "type": "string", "enum": ["open", "replied"] },
+        "adminReply": { "type": "string", "minLength": 0, "maxLength": 4000 },
+        "replyReadByUser": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "email", "subject", "message", "links", "attachments", "status", "adminReply", "replyReadByUser", "createdAt", "updatedAt"]
+    },
+    "AdminMessage": {
+      "title": "AdminMessage",
+      "description": "Повідомлення від адміністратора всім зареєстрованим партнерам (розсилка) або окремому партнеру",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "scope": { "type": "string", "enum": ["all", "direct"] },
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "recipientEmail": { "type": "string", "minLength": 0, "maxLength": 180 },
+        "links": {
+          "type": "array",
+          "maxItems": 5,
+          "items": { "type": "string", "minLength": 8, "maxLength": 500, "pattern": "^https?://" }
+        },
+        "attachments": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+              "mimeType": { "type": "string", "minLength": 3, "maxLength": 100 },
+              "size": { "type": "number" },
+              "dataUrl": { "type": "string", "minLength": 20, "maxLength": 450000 }
+            },
+            "required": ["name", "mimeType", "size", "dataUrl"]
+          }
+        },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderEmail": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "scope", "recipientId", "recipientName", "recipientEmail", "links", "attachments", "senderId", "senderEmail", "createdAt"]
+    },
+    "ReadMessageMarker": {
+      "title": "ReadMessageMarker",
+      "description": "Позначка прочитання повідомлення від адміністратора конкретним партнером",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "messageId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "readAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "messageId", "readAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/PartnerProfile" },
+      "description": "Служебная коллекция идентификаторов администраторов"
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PartnerProfile" },
+      "description": "Личные профили партнёров с изоляцией PII"
+    },
+    "/users/{userId}/training_progress/{stepId}": {
+      "schema": { "$ref": "#/entities/TrainingProgress" },
+      "description": "Прогресс обучения партнёра по шагам дорожной карты"
+    },
+    "/users/{userId}/metrics/{monthKey}": {
+      "schema": { "$ref": "#/entities/MonthlyMetric" },
+      "description": "Ежемесячные показатели динамики успеха партнёра"
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/PartnerNote" },
+      "description": "Личные заметки партнёра (не влияют на общую базу знаний или чат)"
+    },
+    "/knowledge_base/{articleId}": {
+      "schema": { "$ref": "#/entities/KnowledgeArticle" },
+      "description": "Общая корпоративная база знаний, управляемая исключительно администратором"
+    },
+    "/app_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/ChatSettings" },
+      "description": "Настройки и инструкции для ШІ-чата, редактируемые только администратором"
+    },
+    "/club_requests/{userId}": {
+      "schema": { "$ref": "#/entities/ClubMembership" },
+      "description": "Запити та статуси доступу партнерів до Клубу Здорових і Багатих"
+    },
+    "/club_materials/{materialId}": {
+      "schema": { "$ref": "#/entities/ClubMaterial" },
+      "description": "Матеріали та події Клубу Здорових і Багатих (доступ лише схваленим учасникам і адміністратору)"
+    },
+    "/support_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/SupportMessage" },
+      "description": "Звернення зареєстрованих партнерів до адміністратора (приватні між автором і адміном)"
+    },
+    "/admin_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/AdminMessage" },
+      "description": "Розсилки та індивідуальні повідомлення від адміністратора партнерам"
+    },
+    "/users/{userId}/read_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ReadMessageMarker" },
+      "description": "Статус прочитання повідомлень адміністратора для кожного партнера"
+    }
+  }
+}

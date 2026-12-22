@@ -1,0 +1,896 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidMonthKey(monthKey) {
+      return monthKey is string && monthKey.size() == 7 && monthKey.matches('^\\d{4}-\\d{2}$');
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'vorzeltolik@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isApprovedClubMember() {
+      return isVerified() &&
+        exists(/databases/$(database)/documents/club_requests/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/club_requests/$(request.auth.uid)).data.status == 'approved';
+    }
+
+    function isValidRank(rank) {
+      return rank in [
+        'Новичок',
+        'Консультант',
+        'Менеджер',
+        'Старший менеджер',
+        'Лидер',
+        'Директор',
+        'Діамант'
+      ];
+    }
+
+    // Entity validation blueprints
+    function isValidPartnerProfile(data) {
+      return data.keys().hasAll([
+        'uid',
+        'displayName',
+        'email',
+        'city',
+        'rank',
+        'personalVolumeGoal',
+        'groupVolumeGoal',
+        'referralCode',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid',
+        'displayName',
+        'email',
+        'city',
+        'rank',
+        'personalVolumeGoal',
+        'groupVolumeGoal',
+        'referralCode',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.uid) &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 180 &&
+      data.city is string && data.city.size() <= 100 &&
+      isValidRank(data.rank) &&
+      data.personalVolumeGoal is number && data.personalVolumeGoal >= 0 && data.personalVolumeGoal <= 100000 &&
+      data.groupVolumeGoal is number && data.groupVolumeGoal >= 0 && data.groupVolumeGoal <= 1000000 &&
+      data.referralCode is string && data.referralCode.size() <= 40 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidTrainingProgress(data) {
+      return data.keys().hasAll(['userId', 'stepId', 'completed', 'note', 'updatedAt']) &&
+      data.keys().hasOnly(['userId', 'stepId', 'completed', 'note', 'updatedAt']) &&
+      isValidId(data.userId) &&
+      data.stepId is string && data.stepId.size() >= 1 && data.stepId.size() <= 64 &&
+      data.stepId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.completed is bool &&
+      data.note is string && data.note.size() <= 1500 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidMonthlyMetric(data) {
+      return data.keys().hasAll([
+        'userId',
+        'monthKey',
+        'personalVolume',
+        'groupVolume',
+        'newClients',
+        'newPartners',
+        'estimatedIncome',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId',
+        'monthKey',
+        'personalVolume',
+        'groupVolume',
+        'newClients',
+        'newPartners',
+        'estimatedIncome',
+        'updatedAt'
+      ]) &&
+      isValidId(data.userId) &&
+      isValidMonthKey(data.monthKey) &&
+      data.personalVolume is number && data.personalVolume >= 0 && data.personalVolume <= 1000000 &&
+      data.groupVolume is number && data.groupVolume >= 0 && data.groupVolume <= 10000000 &&
+      data.newClients is number && data.newClients >= 0 && data.newClients <= 10000 &&
+      data.newPartners is number && data.newPartners >= 0 && data.newPartners <= 10000 &&
+      data.estimatedIncome is number && data.estimatedIncome >= 0 && data.estimatedIncome <= 5000000 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidPartnerNote(data) {
+      return data.keys().hasAll(['userId', 'title', 'category', 'content', 'source', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly(['userId', 'title', 'category', 'content', 'source', 'createdAt', 'updatedAt']) &&
+      isValidId(data.userId) &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+      data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+      data.content is string && data.content.size() >= 1 && data.content.size() <= 12000 &&
+      data.source is string && data.source.size() >= 1 && data.source.size() <= 120 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidKnowledgeArticle(data) {
+      return data.keys().hasAll([
+        'title',
+        'category',
+        'summary',
+        'content',
+        'source',
+        'authorId',
+        'isPublished',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title',
+        'category',
+        'summary',
+        'content',
+        'source',
+        'authorId',
+        'isPublished',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+      data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+      data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 400 &&
+      data.content is string && data.content.size() >= 1 && data.content.size() <= 20000 &&
+      data.source is string && data.source.size() >= 1 && data.source.size() <= 120 &&
+      isValidId(data.authorId) &&
+      data.isPublished is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidChatSettings(data) {
+      return data.keys().hasAll([
+        'systemPrompt',
+        'coreContextOverride',
+        'modeBusiness',
+        'modeProducts',
+        'modeOnboarding',
+        'modeObjections',
+        'disclaimerTextUk',
+        'disclaimerTextRu',
+        'usePublishedKnowledgeBase',
+        'responseLanguagePolicy',
+        'updatedBy',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'systemPrompt',
+        'coreContextOverride',
+        'modeBusiness',
+        'modeProducts',
+        'modeOnboarding',
+        'modeObjections',
+        'disclaimerTextUk',
+        'disclaimerTextRu',
+        'usePublishedKnowledgeBase',
+        'responseLanguagePolicy',
+        'updatedBy',
+        'updatedAt'
+      ]) &&
+      data.systemPrompt is string && data.systemPrompt.size() <= 6000 &&
+      data.coreContextOverride is string && data.coreContextOverride.size() <= 12000 &&
+      data.modeBusiness is string && data.modeBusiness.size() <= 2000 &&
+      data.modeProducts is string && data.modeProducts.size() <= 2000 &&
+      data.modeOnboarding is string && data.modeOnboarding.size() <= 2000 &&
+      data.modeObjections is string && data.modeObjections.size() <= 2000 &&
+      data.disclaimerTextUk is string && data.disclaimerTextUk.size() <= 400 &&
+      data.disclaimerTextRu is string && data.disclaimerTextRu.size() <= 400 &&
+      data.usePublishedKnowledgeBase is bool &&
+      data.responseLanguagePolicy in ['follow_ui', 'force_uk', 'force_ru', 'match_user'] &&
+      isValidId(data.updatedBy) &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidClubMembership(data) {
+      return data.keys().hasAll([
+        'userId',
+        'displayName',
+        'email',
+        'city',
+        'note',
+        'status',
+        'approvedNoticeSeen',
+        'adminComment',
+        'requestedAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId',
+        'displayName',
+        'email',
+        'city',
+        'note',
+        'status',
+        'approvedNoticeSeen',
+        'adminComment',
+        'requestedAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.userId) &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 180 &&
+      data.city is string && data.city.size() <= 100 &&
+      data.note is string && data.note.size() <= 600 &&
+      data.status in ['pending', 'approved', 'rejected'] &&
+      data.approvedNoticeSeen is bool &&
+      data.adminComment is string && data.adminComment.size() <= 400 &&
+      data.requestedAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isSafeCoverImage(val) {
+      return val is string &&
+        (val == '' ||
+          (val.size() >= 8 && val.size() <= 500 && val.matches('^https?://[^\\s]+$')) ||
+          (val.size() >= 20 && val.size() <= 450000 && val.matches('^data:image/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$')));
+    }
+
+    function isSafeOptionalUrl(val) {
+      return val is string &&
+        (val == '' ||
+          (val.size() >= 8 && val.size() <= 500 && val.matches('^https?://[^\\s]+$')));
+    }
+
+    function isSafeOptionalId(val) {
+      return val is string && (val == '' || isValidId(val));
+    }
+
+    function isValidClubLink(link) {
+      return link is map &&
+        link.keys().hasAll(['label', 'url']) &&
+        link.keys().hasOnly(['label', 'url']) &&
+        link.label is string && link.label.size() >= 1 && link.label.size() <= 120 &&
+        isSafeUrl(link.url);
+    }
+
+    function isValidClubLinksList(links) {
+      return links is list &&
+        links.size() <= 6 &&
+        (links.size() < 1 || isValidClubLink(links[0])) &&
+        (links.size() < 2 || isValidClubLink(links[1])) &&
+        (links.size() < 3 || isValidClubLink(links[2])) &&
+        (links.size() < 4 || isValidClubLink(links[3])) &&
+        (links.size() < 5 || isValidClubLink(links[4])) &&
+        (links.size() < 6 || isValidClubLink(links[5]));
+    }
+
+    function isAllowedClubAttachmentMime(mime) {
+      return mime in [
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+        'image/gif',
+        'application/pdf',
+        'text/plain',
+        'text/markdown',
+        'text/csv',
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/vnd.ms-excel',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'application/vnd.ms-powerpoint',
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        'video/mp4',
+        'video/webm',
+        'video/quicktime',
+        'application/zip',
+        'application/x-zip-compressed'
+      ];
+    }
+
+    function isValidClubAttachment(att) {
+      return att is map &&
+        att.keys().hasAll(['name', 'mimeType', 'size', 'assetId', 'dataUrl']) &&
+        att.keys().hasOnly(['name', 'mimeType', 'size', 'assetId', 'dataUrl']) &&
+        att.name is string && att.name.size() >= 1 && att.name.size() <= 160 &&
+        isAllowedClubAttachmentMime(att.mimeType) &&
+        att.size is number && att.size >= 1 && att.size <= 26214400 &&
+        isSafeOptionalId(att.assetId) &&
+        att.dataUrl is string && att.dataUrl.size() <= 450000 &&
+        (
+          (att.assetId != '' && att.dataUrl == '') ||
+          (att.assetId == '' &&
+            att.dataUrl.size() >= 20 &&
+            att.size <= 307200 &&
+            att.dataUrl.matches('^data:[a-zA-Z0-9.+\\-/]+;base64,[A-Za-z0-9+/=]+$'))
+        );
+    }
+
+    function isValidClubAttachmentsList(attachments) {
+      return attachments is list &&
+        attachments.size() <= 6 &&
+        (attachments.size() < 1 || isValidClubAttachment(attachments[0])) &&
+        (attachments.size() < 2 || isValidClubAttachment(attachments[1])) &&
+        (attachments.size() < 3 || isValidClubAttachment(attachments[2])) &&
+        (attachments.size() < 4 || isValidClubAttachment(attachments[3])) &&
+        (attachments.size() < 5 || isValidClubAttachment(attachments[4])) &&
+        (attachments.size() < 6 || isValidClubAttachment(attachments[5]));
+    }
+
+    function isValidClubMaterial(data) {
+      return data.keys().hasAll([
+        'title',
+        'type',
+        'dateLabel',
+        'format',
+        'speaker',
+        'summary',
+        'details',
+        'authorId',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title',
+        'type',
+        'dateLabel',
+        'format',
+        'speaker',
+        'summary',
+        'details',
+        'coverImage',
+        'videoUrl',
+        'videoAssetId',
+        'links',
+        'attachments',
+        'slidesJson',
+        'authorId',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+      data.type in ['article', 'video', 'presentation', 'training', 'event', 'playbook'] &&
+      data.dateLabel is string && data.dateLabel.size() >= 1 && data.dateLabel.size() <= 100 &&
+      data.format is string && data.format.size() >= 1 && data.format.size() <= 100 &&
+      data.speaker is string && data.speaker.size() <= 120 &&
+      data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 400 &&
+      data.details is string && data.details.size() >= 1 && data.details.size() <= 20000 &&
+      (!('coverImage' in data) || isSafeCoverImage(data.coverImage)) &&
+      (!('videoUrl' in data) || isSafeOptionalUrl(data.videoUrl)) &&
+      (!('videoAssetId' in data) || isSafeOptionalId(data.videoAssetId)) &&
+      (!('links' in data) || isValidClubLinksList(data.links)) &&
+      (!('attachments' in data) || isValidClubAttachmentsList(data.attachments)) &&
+      (!('slidesJson' in data) || (data.slidesJson is string && data.slidesJson.size() <= 40000)) &&
+      isValidId(data.authorId) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isSafeUrl(url) {
+      return url is string &&
+        url.size() >= 8 &&
+        url.size() <= 500 &&
+        url.matches('^https?://[^\\s]+$');
+    }
+
+    function isValidLinksList(links) {
+      return links is list &&
+        links.size() <= 5 &&
+        (links.size() < 1 || isSafeUrl(links[0])) &&
+        (links.size() < 2 || isSafeUrl(links[1])) &&
+        (links.size() < 3 || isSafeUrl(links[2])) &&
+        (links.size() < 4 || isSafeUrl(links[3])) &&
+        (links.size() < 5 || isSafeUrl(links[4]));
+    }
+
+    function isAllowedAttachmentMime(mime) {
+      return mime in [
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+        'image/gif',
+        'application/pdf',
+        'text/plain',
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/vnd.ms-excel',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      ];
+    }
+
+    function isValidAttachment(att) {
+      return att is map &&
+        att.keys().hasAll(['name', 'mimeType', 'size', 'dataUrl']) &&
+        att.keys().hasOnly(['name', 'mimeType', 'size', 'dataUrl']) &&
+        att.name is string && att.name.size() >= 1 && att.name.size() <= 120 &&
+        isAllowedAttachmentMime(att.mimeType) &&
+        att.size is number && att.size >= 1 && att.size <= 307200 &&
+        att.dataUrl is string &&
+        att.dataUrl.size() >= 20 &&
+        att.dataUrl.size() <= 450000 &&
+        att.dataUrl.matches('^data:[a-zA-Z0-9.+\\-/]+;base64,[A-Za-z0-9+/=]+$');
+    }
+
+    function isValidAttachmentsList(attachments) {
+      return attachments is list &&
+        attachments.size() <= 2 &&
+        (attachments.size() < 1 || isValidAttachment(attachments[0])) &&
+        (attachments.size() < 2 || isValidAttachment(attachments[1]));
+    }
+
+    function isValidSupportMessage(data) {
+      return data.keys().hasAll([
+        'userId',
+        'displayName',
+        'email',
+        'subject',
+        'message',
+        'links',
+        'attachments',
+        'status',
+        'adminReply',
+        'replyReadByUser',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId',
+        'displayName',
+        'email',
+        'subject',
+        'message',
+        'links',
+        'attachments',
+        'status',
+        'adminReply',
+        'replyReadByUser',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.userId) &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 180 &&
+      data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 160 &&
+      data.message is string && data.message.size() >= 1 && data.message.size() <= 4000 &&
+      isValidLinksList(data.links) &&
+      isValidAttachmentsList(data.attachments) &&
+      data.status in ['open', 'replied'] &&
+      data.adminReply is string && data.adminReply.size() <= 4000 &&
+      data.replyReadByUser is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAdminMessage(data) {
+      return data.keys().hasAll([
+        'title',
+        'body',
+        'scope',
+        'recipientId',
+        'recipientName',
+        'recipientEmail',
+        'links',
+        'attachments',
+        'senderId',
+        'senderEmail',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title',
+        'body',
+        'scope',
+        'recipientId',
+        'recipientName',
+        'recipientEmail',
+        'links',
+        'attachments',
+        'senderId',
+        'senderEmail',
+        'createdAt'
+      ]) &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+      data.body is string && data.body.size() >= 1 && data.body.size() <= 4000 &&
+      data.scope in ['all', 'direct'] &&
+      isValidId(data.recipientId) &&
+      data.recipientName is string && data.recipientName.size() >= 1 && data.recipientName.size() <= 120 &&
+      data.recipientEmail is string && data.recipientEmail.size() <= 180 &&
+      isValidLinksList(data.links) &&
+      isValidAttachmentsList(data.attachments) &&
+      isValidId(data.senderId) &&
+      data.senderEmail is string && data.senderEmail.size() >= 3 && data.senderEmail.size() <= 180 &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidReadMessageMarker(data) {
+      return data.keys().hasAll(['userId', 'messageId', 'readAt']) &&
+      data.keys().hasOnly(['userId', 'messageId', 'readAt']) &&
+      isValidId(data.userId) &&
+      isValidId(data.messageId) &&
+      data.readAt is timestamp;
+    }
+
+    // Admins collection (self-read only, managed in Firebase console)
+    match /admins/{adminId} {
+      allow get: if isVerified() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+
+    // Partner profiles (strict PII isolation)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidPartnerProfile(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().email == request.auth.token.email &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidPartnerProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'city', 'rank', 'personalVolumeGoal', 'groupVolumeGoal', 'referralCode', 'updatedAt'
+        ]) &&
+        (isOwner(userId) || isAdmin());
+
+      allow delete: if isValidId(userId) && isAdmin();
+
+      // Training progress subcollection (free for every registered partner)
+      match /training_progress/{stepId} {
+        allow get: if isValidId(userId) && isValidId(stepId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) || isAdmin();
+
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(stepId) &&
+          isValidTrainingProgress(incoming()) &&
+          incoming().userId == userId &&
+          incoming().stepId == stepId &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(stepId) &&
+          isValidTrainingProgress(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().stepId == existing().stepId &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'note', 'updatedAt']) &&
+          (isOwner(userId) || isAdmin());
+
+        allow delete: if isValidId(userId) && isValidId(stepId) && (isOwner(userId) || isAdmin());
+      }
+
+      // Monthly metrics subcollection
+      match /metrics/{monthKey} {
+        allow get: if isValidId(userId) && isValidMonthKey(monthKey) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) || isAdmin();
+
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidMonthKey(monthKey) &&
+          isValidMonthlyMetric(incoming()) &&
+          incoming().userId == userId &&
+          incoming().monthKey == monthKey &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidMonthKey(monthKey) &&
+          isValidMonthlyMetric(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().monthKey == existing().monthKey &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'personalVolume', 'groupVolume', 'newClients', 'newPartners', 'estimatedIncome', 'updatedAt'
+          ]) &&
+          (isOwner(userId) || isAdmin());
+
+        allow delete: if isValidId(userId) && isValidMonthKey(monthKey) && (isOwner(userId) || isAdmin());
+      }
+
+      // Personal bookmarks/notes (private to owner, never injected into AI chat or shared KB)
+      match /notes/{noteId} {
+        allow get: if isValidId(userId) && isValidId(noteId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) || isAdmin();
+
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(noteId) &&
+          isValidPartnerNote(incoming()) &&
+          incoming().userId == userId &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(noteId) &&
+          isValidPartnerNote(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'category', 'content', 'source', 'updatedAt'
+          ]) &&
+          (isOwner(userId) || isAdmin());
+
+        allow delete: if isValidId(userId) && isValidId(noteId) && (isOwner(userId) || isAdmin());
+      }
+
+      // Read markers for admin broadcasts and direct messages
+      match /read_messages/{messageId} {
+        allow get: if isValidId(userId) && isValidId(messageId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) || isAdmin();
+
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(messageId) &&
+          isValidReadMessageMarker(incoming()) &&
+          incoming().userId == userId &&
+          incoming().messageId == messageId &&
+          incoming().readAt == request.time;
+
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(messageId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // Corporate Knowledge Base (public read for published docs, admin-only create/update/delete)
+    match /knowledge_base/{articleId} {
+      allow get: if isValidId(articleId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+
+      allow create: if isSignedIn() &&
+        isValidId(articleId) &&
+        isValidKnowledgeArticle(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isSignedIn() &&
+        isValidId(articleId) &&
+        isValidKnowledgeArticle(incoming()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'summary', 'content', 'source', 'isPublished', 'updatedAt'
+        ]) &&
+        isAdmin();
+
+      allow delete: if isSignedIn() && isValidId(articleId) && isAdmin();
+    }
+
+    // AI chat settings & instructions (public read for chat_config, strictly admin-only write)
+    match /app_settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'chat_config';
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+        isValidId(settingId) &&
+        settingId == 'chat_config' &&
+        isValidChatSettings(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isSignedIn() &&
+        isValidId(settingId) &&
+        settingId == 'chat_config' &&
+        isValidChatSettings(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'systemPrompt',
+          'coreContextOverride',
+          'modeBusiness',
+          'modeProducts',
+          'modeOnboarding',
+          'modeObjections',
+          'disclaimerTextUk',
+          'disclaimerTextRu',
+          'usePublishedKnowledgeBase',
+          'responseLanguagePolicy',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        isAdmin();
+
+      allow delete: if isSignedIn() && isValidId(settingId) && settingId == 'chat_config' && isAdmin();
+    }
+
+    // Club membership requests & approvals («Клуб Здорових і Багатих»)
+    match /club_requests/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidClubMembership(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().email == request.auth.token.email &&
+        incoming().status == 'pending' &&
+        incoming().approvedNoticeSeen == false &&
+        incoming().adminComment == '' &&
+        incoming().requestedAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidClubMembership(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().email == existing().email &&
+        incoming().requestedAt == existing().requestedAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'adminComment', 'approvedNoticeSeen', 'updatedAt'
+          ])) ||
+          (isOwner(userId) &&
+            existing().status == 'approved' &&
+            incoming().approvedNoticeSeen == true &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['approvedNoticeSeen', 'updatedAt'])) ||
+          (isOwner(userId) &&
+            existing().status == 'rejected' &&
+            incoming().status == 'pending' &&
+            incoming().approvedNoticeSeen == false &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'city', 'note', 'status', 'approvedNoticeSeen', 'updatedAt'
+            ]))
+        );
+
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    // Club materials («Клуб Здорових і Багатих», readable ONLY by approved members or admin)
+    match /club_materials/{materialId} {
+      allow get: if isValidId(materialId) && (isAdmin() || isApprovedClubMember());
+      allow list: if isAdmin() || isApprovedClubMember();
+
+      allow create: if isSignedIn() &&
+        isValidId(materialId) &&
+        isValidClubMaterial(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isSignedIn() &&
+        isValidId(materialId) &&
+        isValidClubMaterial(incoming()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'type',
+          'dateLabel',
+          'format',
+          'speaker',
+          'summary',
+          'details',
+          'coverImage',
+          'videoUrl',
+          'videoAssetId',
+          'links',
+          'attachments',
+          'slidesJson',
+          'updatedAt'
+        ]) &&
+        isAdmin();
+
+      allow delete: if isSignedIn() && isValidId(materialId) && isAdmin();
+    }
+
+    // Partner inquiries to Administrator (private between author and admin)
+    match /support_messages/{messageId} {
+      allow get: if isValidId(messageId) && (isAdmin() || (isVerified() && existing().userId == request.auth.uid));
+      allow list: if isAdmin() || (isVerified() && resource.data.userId == request.auth.uid);
+
+      allow create: if isVerified() &&
+        isValidId(messageId) &&
+        isValidSupportMessage(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().email == request.auth.token.email &&
+        incoming().status == 'open' &&
+        incoming().adminReply == '' &&
+        incoming().replyReadByUser == true &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() &&
+        isValidId(messageId) &&
+        isValidSupportMessage(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().email == existing().email &&
+        incoming().displayName == existing().displayName &&
+        incoming().subject == existing().subject &&
+        incoming().message == existing().message &&
+        incoming().links == existing().links &&
+        incoming().attachments == existing().attachments &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'adminReply', 'replyReadByUser', 'updatedAt'
+          ])) ||
+          (isVerified() &&
+            existing().userId == request.auth.uid &&
+            incoming().replyReadByUser == true &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['replyReadByUser', 'updatedAt']))
+        );
+
+      allow delete: if isValidId(messageId) && (isAdmin() || (isVerified() && existing().userId == request.auth.uid));
+    }
+
+    // Admin broadcasts & direct messages to registered partners (strictly admin-authored)
+    match /admin_messages/{messageId} {
+      allow get: if isValidId(messageId) && (
+        isAdmin() ||
+        (isVerified() && (existing().scope == 'all' || existing().recipientId == request.auth.uid))
+      );
+      allow list: if isAdmin() ||
+        (isVerified() && (resource.data.scope == 'all' || resource.data.recipientId == request.auth.uid));
+
+      allow create: if isSignedIn() &&
+        isValidId(messageId) &&
+        isValidAdminMessage(incoming()) &&
+        incoming().senderId == request.auth.uid &&
+        incoming().senderEmail == request.auth.token.email &&
+        incoming().createdAt == request.time &&
+        ((incoming().scope == 'all' && incoming().recipientId == 'ALL') ||
+         (incoming().scope == 'direct' && incoming().recipientId != 'ALL')) &&
+        isAdmin();
+
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(messageId) && isAdmin();
+    }
+  }
+}

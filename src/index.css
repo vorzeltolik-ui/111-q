@@ -1,0 +1,401 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #F7F9F7;
+    color: #15241D;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Selectable readable font families */
+html[data-font="manrope"] {
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+}
+
+html[data-font="inter"] {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+html[data-font="open-sans"] {
+  --font-sans: "Open Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Open Sans", system-ui, -apple-system, sans-serif;
+}
+
+html[data-font="roboto"] {
+  --font-sans: "Roboto", system-ui, -apple-system, sans-serif;
+  --font-display: "Roboto", system-ui, -apple-system, sans-serif;
+}
+
+html[data-font="pt-serif"] {
+  --font-sans: "PT Serif", Georgia, serif;
+  --font-display: "PT Serif", Georgia, serif;
+}
+
+html[data-font="system"] {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* Editorial Markdown styling inside AI Mentor chat & Reader */
+.rk-prose {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: #1A2D24;
+}
+
+.rk-prose p {
+  margin-bottom: 0.75rem;
+}
+
+.rk-prose p:last-child {
+  margin-bottom: 0;
+}
+
+.rk-prose h1, .rk-prose h2, .rk-prose h3, .rk-prose h4 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  color: #11221A;
+  margin-top: 1.1rem;
+  margin-bottom: 0.45rem;
+  line-height: 1.35;
+}
+
+.rk-prose h3 {
+  font-size: 1rem;
+}
+
+.rk-prose ul, .rk-prose ol {
+  margin: 0.5rem 0 0.85rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.rk-prose ul {
+  list-style-type: disc;
+}
+
+.rk-prose ol {
+  list-style-type: decimal;
+}
+
+.rk-prose strong {
+  font-weight: 600;
+  color: #132C20;
+}
+
+.rk-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.85rem 0;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rk-prose th, .rk-prose td {
+  border-bottom: 1px solid #D7E2D9;
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.rk-prose th {
+  font-weight: 600;
+  color: #1E4D38;
+  background-color: #EDF2EE;
+}
+
+.rk-prose blockquote {
+  margin: 0.75rem 0;
+  padding: 0.75rem 1rem;
+  background-color: #F0F5F1;
+  border: 1px solid #D7E2D9;
+  border-radius: 0.5rem;
+  color: #2B4237;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ===== Carpathian Pine Dark Theme ===== */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  background-color: #0E1713;
+  color: #E8F0EB;
+}
+
+html[data-theme="dark"] body {
+  background-color: #0E1713 !important;
+  color: #E8F0EB !important;
+}
+
+/* Page & header/footer grounds */
+html[data-theme="dark"] header {
+  background-color: rgba(14, 23, 19, 0.94) !important;
+  border-color: #263930 !important;
+}
+
+html[data-theme="dark"] footer {
+  background-color: #111D17 !important;
+  border-color: #263930 !important;
+}
+
+/* Primary elevated cards & white surfaces */
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] .bg-white\/95,
+html[data-theme="dark"] .bg-\[\#FBFDFB\],
+html[data-theme="dark"] .bg-\[\#F9FBF9\] {
+  background-color: #16231D !important;
+}
+
+/* Subtle neutral surfaces */
+html[data-theme="dark"] .bg-\[\#F7F9F7\],
+html[data-theme="dark"] .bg-\[\#F4F7F4\],
+html[data-theme="dark"] .bg-\[\#F4F8F5\],
+html[data-theme="dark"] .bg-\[\#F2F6F3\],
+html[data-theme="dark"] .bg-\[\#F0F5F1\],
+html[data-theme="dark"] .bg-\[\#EDF2EE\],
+html[data-theme="dark"] .bg-\[\#EDF3EE\],
+html[data-theme="dark"] .bg-\[\#E7EFE9\],
+html[data-theme="dark"] .bg-\[\#E5EDE7\],
+html[data-theme="dark"] .bg-\[\#E4EEE6\],
+html[data-theme="dark"] .bg-\[\#E1EEE5\] {
+  background-color: #1D2D25 !important;
+}
+
+/* Accent green tint surfaces (notices, unread, blockquotes) */
+html[data-theme="dark"] .bg-\[\#ECF6EF\],
+html[data-theme="dark"] .bg-\[\#EFF6F1\],
+html[data-theme="dark"] .bg-\[\#F2F7F4\],
+html[data-theme="dark"] .bg-\[\#F3FAF5\],
+html[data-theme="dark"] .bg-\[\#F0F6F2\],
+html[data-theme="dark"] .bg-\[\#E7F3EB\] {
+  background-color: #183024 !important;
+}
+
+/* Deep brand cards stay slightly richer than ground */
+html[data-theme="dark"] .bg-\[\#163628\] {
+  background-color: #133124 !important;
+  border: 1px solid #2A4F3D;
+}
+
+/* Primary green filled buttons */
+html[data-theme="dark"] .bg-\[\#1E4D38\] {
+  background-color: #2A6E50 !important;
+}
+
+html[data-theme="dark"] .hover\:bg-\[\#163B2B\]:hover {
+  background-color: #215940 !important;
+}
+
+/* Hover backgrounds */
+html[data-theme="dark"] .hover\:bg-\[\#EDF3EE\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#F4F7F4\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#F4F8F5\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#F9FBF9\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#F0F5F1\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#E7EFE9\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#E6EFE9\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#E4EEE6\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#E1EEE5\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#E7F3EB\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#EDF2EE\]:hover {
+  background-color: #253A30 !important;
+}
+
+/* White CTA button inside dark hero card */
+html[data-theme="dark"] .text-\[\#122B20\].bg-white {
+  background-color: #E8F0EB !important;
+  color: #10241B !important;
+}
+
+/* Amber / Warning surfaces & text */
+html[data-theme="dark"] .bg-\[\#FCF7EC\],
+html[data-theme="dark"] .bg-\[\#FFFCF5\] {
+  background-color: #2B2415 !important;
+}
+
+html[data-theme="dark"] .border-\[\#EAD9B0\] {
+  border-color: #5C4A24 !important;
+}
+
+html[data-theme="dark"] .text-\[\#8A5A12\],
+html[data-theme="dark"] .text-\[\#6B460E\],
+html[data-theme="dark"] .text-\[\#8C6A23\] {
+  color: #E9CE92 !important;
+}
+
+/* Danger / Error surfaces & text */
+html[data-theme="dark"] .bg-\[\#FDF2F2\],
+html[data-theme="dark"] .bg-\[\#FDF4F4\],
+html[data-theme="dark"] .hover\:bg-\[\#FDF4F4\]:hover {
+  background-color: #2E1919 !important;
+}
+
+html[data-theme="dark"] .border-\[\#F2CACA\],
+html[data-theme="dark"] .border-\[\#EBCACA\],
+html[data-theme="dark"] .border-\[\#ECCACA\] {
+  border-color: #6B3636 !important;
+}
+
+html[data-theme="dark"] .text-\[\#7B1E1E\],
+html[data-theme="dark"] .text-\[\#6E2323\],
+html[data-theme="dark"] .text-\[\#8E2A2A\],
+html[data-theme="dark"] .hover\:text-\[\#8E2A2A\]:hover {
+  color: #F2B0B0 !important;
+}
+
+/* Borders & dividers */
+html[data-theme="dark"] .border-\[\#DCE6DE\],
+html[data-theme="dark"] .border-\[\#D7E2D9\],
+html[data-theme="dark"] .border-\[\#D8E5DD\],
+html[data-theme="dark"] .border-\[\#D4E0D7\],
+html[data-theme="dark"] .border-\[\#D1DDD3\],
+html[data-theme="dark"] .border-\[\#CBD8CE\],
+html[data-theme="dark"] .border-\[\#CFE0D4\],
+html[data-theme="dark"] .border-\[\#C6DDD0\],
+html[data-theme="dark"] .border-\[\#BBD8C5\],
+html[data-theme="dark"] .border-\[\#DFE8E1\],
+html[data-theme="dark"] .border-\[\#E0E8E2\],
+html[data-theme="dark"] .border-\[\#E1EBE4\],
+html[data-theme="dark"] .border-\[\#E2EAE4\],
+html[data-theme="dark"] .border-\[\#E2ECE6\],
+html[data-theme="dark"] .border-\[\#E3ECE5\],
+html[data-theme="dark"] .border-\[\#E4ECE6\],
+html[data-theme="dark"] .border-\[\#E6EEE8\],
+html[data-theme="dark"] .border-\[\#E7EFE9\] {
+  border-color: #2D4237 !important;
+}
+
+html[data-theme="dark"] .divide-\[\#E7EFE9\] > :not(:first-child),
+html[data-theme="dark"] .divide-\[\#E4ECE6\] > :not(:first-child) {
+  border-color: #263A30 !important;
+}
+
+/* Primary headings & body text */
+html[data-theme="dark"] .text-\[\#15241D\],
+html[data-theme="dark"] .text-\[\#142B20\],
+html[data-theme="dark"] .text-\[\#143326\],
+html[data-theme="dark"] .text-\[\#162E23\],
+html[data-theme="dark"] .text-\[\#1C3328\],
+html[data-theme="dark"] .text-\[\#1F362B\],
+html[data-theme="dark"] .text-\[\#1E3B2C\],
+html[data-theme="dark"] .hover\:text-\[\#15241D\]:hover {
+  color: #E8F0EB !important;
+}
+
+html[data-theme="dark"] .text-\[\#2B4337\],
+html[data-theme="dark"] .text-\[\#31473B\],
+html[data-theme="dark"] .text-\[\#3B5246\],
+html[data-theme="dark"] .text-\[\#3D5247\],
+html[data-theme="dark"] .text-\[\#3F5449\] {
+  color: #C7D7CD !important;
+}
+
+html[data-theme="dark"] .text-\[\#4A6054\],
+html[data-theme="dark"] .text-\[\#4E6358\],
+html[data-theme="dark"] .text-\[\#556B5F\],
+html[data-theme="dark"] .text-\[\#5A7064\],
+html[data-theme="dark"] .text-\[\#63786C\],
+html[data-theme="dark"] .text-\[\#6B7E74\],
+html[data-theme="dark"] .text-\[\#6B8075\] {
+  color: #9BB1A3 !important;
+}
+
+/* Brand accent green text for high legibility on dark surfaces */
+html[data-theme="dark"] .text-\[\#1E4D38\],
+html[data-theme="dark"] .text-\[\#163B2B\],
+html[data-theme="dark"] .text-\[\#123324\],
+html[data-theme="dark"] .hover\:text-\[\#123324\]:hover {
+  color: #79CA9C !important;
+}
+
+/* Form controls */
+html[data-theme="dark"] input[type="text"],
+html[data-theme="dark"] input[type="number"],
+html[data-theme="dark"] input[type="month"],
+html[data-theme="dark"] input[type="search"],
+html[data-theme="dark"] input[type="email"],
+html[data-theme="dark"] input[type="url"],
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  background-color: #111B16 !important;
+  color: #E8F0EB !important;
+  border-color: #364E41 !important;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #6E8779 !important;
+}
+
+html[data-theme="dark"] input[type="range"] {
+  accent-color: #6BC190;
+}
+
+/* Recharts dark tooltip & axes */
+html[data-theme="dark"] .recharts-tooltip-wrapper .recharts-default-tooltip {
+  background-color: #16231D !important;
+  border-color: #2D4237 !important;
+  color: #E8F0EB !important;
+}
+
+html[data-theme="dark"] .recharts-cartesian-axis-tick-value {
+  fill: #9BB1A3 !important;
+}
+
+html[data-theme="dark"] .recharts-cartesian-grid line {
+  stroke: #263A30 !important;
+}
+
+/* Dark theme markdown prose inside AI Mentor & Knowledge Base */
+html[data-theme="dark"] .rk-prose {
+  color: #DAE6DF;
+}
+
+html[data-theme="dark"] .rk-prose h1,
+html[data-theme="dark"] .rk-prose h2,
+html[data-theme="dark"] .rk-prose h3,
+html[data-theme="dark"] .rk-prose h4,
+html[data-theme="dark"] .rk-prose strong {
+  color: #F0F6F2;
+}
+
+html[data-theme="dark"] .rk-prose th,
+html[data-theme="dark"] .rk-prose td {
+  border-color: #2D4237;
+}
+
+html[data-theme="dark"] .rk-prose th {
+  color: #84D3A6;
+  background-color: #1B2D24;
+}
+
+html[data-theme="dark"] .rk-prose blockquote {
+  background-color: #182921;
+  border-color: #2D4237;
+  color: #CBE0D3;
+}
+
