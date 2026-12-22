@@ -94,8 +94,6 @@ const ai = {
 
 const mediaBetaAi = ai;
 
-const mediaBetaAi = ai;
-
 
 // --- Club Media Local Storage (.data/club_media/) with HMAC-signed URLs ---
 const CLUB_MEDIA_DIR = path.resolve(__dirname, '.data', 'club_media');
