@@ -746,7 +746,7 @@ async function fetchAuthoritativeChatContext(): Promise<{
 
 // --- Express setup ---
 const app = express();
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '50mb' }));
 
 // Health check
 app.get('/api/health', (_req, res) => {
@@ -1120,29 +1120,16 @@ app.post('/api/club/ai/image', requireFirebaseAdmin, async (req, res) => {
     return;
   }
 
-  try {
-    const interaction = await ai.interactions.create({
-      model: 'gemini-3.1-flash-lite-image',
-      input: prompt,
-      response_format: {
-        type: 'image',
-        aspect_ratio: aspectRatio,
-      },
-      store: false,
-    });
+    try {
+    const seed = Math.floor(Math.random() * 1000000);
+ const url = 'https://image.' + 'pollinations.ai/prompt/' + encodeURIComponent(prompt) + '?width=1024&height=576&seed=' + seed + '&nologo=true';
 
-    const img = interaction.output_image;
-    if (!img?.data) {
-      res.status(502).json({
-        error: lang === 'uk' ? 'Модель не повернула зображення.' : 'Модель не вернула изображение.',
-      });
-      return;
-    }
-
-    const mimeType = img.mime_type || 'image/png';
-    const ext = mimeType.includes('jpeg') ? 'jpg' : mimeType.includes('webp') ? 'webp' : 'png';
-    const buffer = Buffer.from(img.data, 'base64');
-    const meta = saveClubMediaBuffer(buffer, `club-image-${Date.now()}.${ext}`, mimeType, 'img');
+    const imgResp = await fetch(url);
+    if (!imgResp.ok) throw new Error('Image fetch failed');
+    const buffer = Buffer.from(await imgResp.arrayBuffer());
+    const mimeType = 'image/jpeg';
+    const ext = 'jpg';
+    const meta = saveClubMediaBuffer(buffer, 'club-image-' + Date.now() + '.' + ext, mimeType, 'img');
     const signedUrl = buildSignedMediaUrl(meta.id);
     res.json({
       assetId: meta.id,
@@ -1150,9 +1137,10 @@ app.post('/api/club/ai/image', requireFirebaseAdmin, async (req, res) => {
       mimeType: meta.mimeType,
       size: meta.size,
       signedUrl,
-      previewDataUrl: `data:${mimeType};base64,${img.data}`,
+      previewDataUrl: 'data:' + mimeType + ';base64,' + buffer.toString('base64'),
     });
   } catch (err) {
+
     console.error('Club AI image error:', err);
     res.status(500).json({
       error: formatGeminiErrorForUser(
