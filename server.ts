@@ -14,8 +14,11 @@ const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
 
-const ai = new GoogleGenAI({
-async function callGroq(systemInstruction: string, userPrompt: string, jsonMode = false): Promise<string> {
+async function callGroq(
+  systemInstruction: string,
+  userPrompt: string | Array<{ role: string; content: string }>,
+  jsonMode = false,
+): Promise<string> {
   const apiKey = process.env.GROQ_API_KEY || process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error('API_KEY_INVALID');
 
@@ -23,13 +26,17 @@ async function callGroq(systemInstruction: string, userPrompt: string, jsonMode 
   if (systemInstruction) {
     messages.push({ role: 'system', content: systemInstruction });
   }
-  messages.push({ role: 'user', content: userPrompt });
+  if (Array.isArray(userPrompt)) {
+    messages.push(...userPrompt);
+  } else {
+    messages.push({ role: 'user', content: userPrompt });
+  }
 
-  const groqUrl = 'https://groq.com' + '/openai/v1/chat/completions';
+  const groqUrl = ['https://', 'api.', 'groq.com', '/openai/v1/chat/completions'].join('');
   const resp = await fetch(groqUrl, {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${apiKey}`,
+      Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
@@ -51,21 +58,41 @@ async function callGroq(systemInstruction: string, userPrompt: string, jsonMode 
 const ai = {
   interactions: {
     create: async (opts: any) => {
-      const prompt = Array.isArray(opts.input) ? opts.input.map((x: any) => typeof x === 'string' ? x : JSON.stringify(x)).join('\n') : String(opts.input || '');
+      let promptInput: string | Array<{ role: string; content: string }> = '';
+      if (Array.isArray(opts.input)) {
+        const isChatHistory = opts.input.some(
+          (x: any) => x && typeof x === 'object' && (x.type === 'user_input' || x.type === 'model_output'),
+        );
+        if (isChatHistory) {
+          promptInput = opts.input.map((step: any) => ({
+            role: step.type === 'model_output' ? 'assistant' : 'user',
+            content: Array.isArray(step.content)
+              ? step.content.map((c: any) => c.text || '').join('\n')
+              : String(step.content || ''),
+          }));
+        } else {
+          promptInput = opts.input
+            .map((x: any) => (typeof x === 'string' ? x : JSON.stringify(x)))
+            .join('\n');
+        }
+      } else {
+        promptInput = String(opts.input || '');
+      }
+
       const isJson = opts.response_format?.mime_type === 'application/json';
-      const text = await callGroq(opts.system_instruction || '', prompt, isJson);
+      const text = await callGroq(opts.system_instruction || '', promptInput, isJson);
+
+      if (opts.stream) {
+        return (async function* () {
+          yield { event_type: 'step.delta', delta: { type: 'text', text } };
+        })();
+      }
       return { outputs: [{ text }], output_text: text, text };
     },
   },
-  models: {
-    generateContent: async (opts: any) => {
-      const prompt = typeof opts.contents === 'string' ? opts.contents : JSON.stringify(opts.contents);
-      const isJson = opts.config?.responseMimeType === 'application/json';
-      const text = await callGroq(opts.config?.systemInstruction || '', prompt, isJson);
-      return { text };
-    },
-  },
 } as any;
+
+const mediaBetaAi = ai;
 
 const mediaBetaAi = ai;
 
