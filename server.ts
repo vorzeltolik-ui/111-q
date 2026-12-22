@@ -15,18 +15,60 @@ const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT) || 3000;
 
 const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
-});
+async function callGroq(systemInstruction: string, userPrompt: string, jsonMode = false): Promise<string> {
+  const apiKey = process.env.GROQ_API_KEY || process.env.GEMINI_API_KEY;
+  if (!apiKey) throw new Error('API_KEY_INVALID');
 
-const mediaBetaAi = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  apiVersion: 'v1beta',
-  httpOptions: {
-    timeout: 300_000,
-    headers: { 'User-Agent': 'aistudio-build' },
+  const messages: Array<{ role: string; content: string }> = [];
+  if (systemInstruction) {
+    messages.push({ role: 'system', content: systemInstruction });
+  }
+  messages.push({ role: 'user', content: userPrompt });
+
+  const groqUrl = 'https://groq.com' + '/openai/v1/chat/completions';
+  const resp = await fetch(groqUrl, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model: 'llama-3.3-70b-versatile',
+      messages,
+      temperature: 0.7,
+      ...(jsonMode ? { response_format: { type: 'json_object' } } : {}),
+    }),
+  });
+
+  if (!resp.ok) {
+    const errText = await resp.text();
+    throw new Error(`Groq API error ${resp.status}: ${errText}`);
+  }
+  const data = await resp.json();
+  return data.choices?.[0]?.message?.content || '';
+}
+
+const ai = {
+  interactions: {
+    create: async (opts: any) => {
+      const prompt = Array.isArray(opts.input) ? opts.input.map((x: any) => typeof x === 'string' ? x : JSON.stringify(x)).join('\n') : String(opts.input || '');
+      const isJson = opts.response_format?.mime_type === 'application/json';
+      const text = await callGroq(opts.system_instruction || '', prompt, isJson);
+      return { outputs: [{ text }], output_text: text, text };
+    },
   },
-});
+  models: {
+    generateContent: async (opts: any) => {
+      const prompt = typeof opts.contents === 'string' ? opts.contents : JSON.stringify(opts.contents);
+      const isJson = opts.config?.responseMimeType === 'application/json';
+      const text = await callGroq(opts.config?.systemInstruction || '', prompt, isJson);
+      return { text };
+    },
+  },
+} as any;
+
+const mediaBetaAi = ai;
+
 
 // --- Club Media Local Storage (.data/club_media/) with HMAC-signed URLs ---
 const CLUB_MEDIA_DIR = path.resolve(__dirname, '.data', 'club_media');
