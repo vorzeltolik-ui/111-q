@@ -42,7 +42,7 @@ async function callGroq(
     body: JSON.stringify({
       model: 'openai/gpt-oss-120b',
       messages,
-      temperature: 0.7,
+      temperature: 0.15,
       ...(jsonMode ? { response_format: { type: 'json_object' } } : {}),
     }),
   });
