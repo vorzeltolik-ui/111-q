@@ -11,6 +11,7 @@ export interface ChatSettingsData {
   disclaimerTextRu: string;
   usePublishedKnowledgeBase: boolean;
   responseLanguagePolicy: ResponseLanguagePolicy;
+  pointRateUah?: number;
   updatedBy?: string;
 }
 
@@ -25,11 +26,12 @@ export const DEFAULT_CHAT_SETTINGS: ChatSettingsData = {
   disclaimerTextRu: '',
   usePublishedKnowledgeBase: true,
   responseLanguagePolicy: 'follow_ui',
+  pointRateUah: 30,
 };
 
 export const CHAT_SETTINGS_LIMITS = {
-  systemPrompt: 6000,
-  coreContextOverride: 12000,
+  systemPrompt: 8000,
+  coreContextOverride: 15000,
   modeInstruction: 2000,
   disclaimerText: 400,
 } as const;
